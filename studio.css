@@ -31,4 +31,7 @@ summary{padding:6px 0}#photoColors{display:grid;grid-template-columns:repeat(aut
 #sample .frame.frame{flex:none;width:100%;height:auto;aspect-ratio:var(--frame-ratio,1.383)}
 .frame #imageStage{width:calc(100% * var(--zoom,1))}
 .frame:has(#photo:not([hidden])) figure,#photo{touch-action:none}
+#imageStage,#imageStage *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .panel-controls{flex-wrap:wrap}
+.studio-credit{font-size:12px;white-space:nowrap}.brand img{object-fit:contain;background:white;border:0}@media(max-width:679px){header .layout-actions{flex-wrap:wrap;justify-content:flex-end}.studio-credit{font-size:11px}}
+

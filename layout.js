@@ -81,7 +81,7 @@
     }
     panel.querySelector('.heading').after(bar);
   }
-  $('layoutToggle').onclick=()=>{editing=!editing;$('layoutToggle').setAttribute('aria-pressed',String(editing));$('layoutToggle').textContent=editing?'설정 완료':'설정';
+  $('layoutToggle').onclick=()=>{editing=!editing;$('creditName').hidden=!editing;$('layoutToggle').setAttribute('aria-pressed',String(editing));$('layoutToggle').textContent=editing?'설정 완료':'설정';
     $('layoutReset').hidden=!editing;document.querySelectorAll('.panel-controls').forEach(bar=>bar.hidden=!editing);position()};
   $('layoutReset').onclick=()=>{order=[...ids];width={...defaults};ratio='kent';applyRatio();arrange();persist()};
   applyRatio();arrange();

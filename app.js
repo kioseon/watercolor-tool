@@ -115,6 +115,9 @@ dropFrame.ondragleave=()=>dropFrame.classList.remove('over');
 dropFrame.ondrop=e=>{e.preventDefault();dropFrame.classList.remove('over');const file=e.dataTransfer.files[0];if(file)load(file)};
 for(const event of ['pointerover','focusin','click'])$('palette').addEventListener(event,e=>{const b=e.target.closest('[data-paint]');if(b)$('paintName').textContent=paints[b.dataset.paint][1]});
 const photoFrame=canvas.closest('figure');
+const stage=$('imageStage');
+stage.addEventListener('selectstart',e=>e.preventDefault());
+stage.addEventListener('contextmenu',e=>{if(e.pointerType==='touch'||(!e.pointerType&&matchMedia('(pointer:coarse)').matches))e.preventDefault()});
 let pan=null,wasDragged=false;
 canvas.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0)return;
