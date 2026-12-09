@@ -119,7 +119,7 @@ let pan=null,wasDragged=false;
 canvas.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0)return;
   wasDragged=false;
-  if(+$('zoom').value<=100)return;
+  if(+$('zoom').value<=100&&photoFrame.scrollHeight<=photoFrame.clientHeight+1)return;
   pan={id:e.pointerId,x:e.clientX,y:e.clientY,left:photoFrame.scrollLeft,top:photoFrame.scrollTop};
   canvas.setPointerCapture(e.pointerId);
 });
@@ -154,7 +154,7 @@ photoFrame.addEventListener('wheel',e=>{
 },{passive:false});
 let pinch=null;
 function fingerPair(touches){
-  const [a,b]=touches;
+  const a=touches[0],b=touches[1];
   return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
 }
 photoFrame.addEventListener('touchstart',e=>{
@@ -183,13 +183,18 @@ const lens=$('loupe'),lg=lens.getContext('2d');
 function magnify(e){
   if(wasDragged||!e.isPrimary)return;
   const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*canvas.width/r.width,y=(e.clientY-r.top)*canvas.height/r.height;
-  const frame=dropFrame.getBoundingClientRect();lens.style.left=e.clientX-frame.left<frame.width/2?'auto':'6px';lens.style.right=lens.style.left==='auto'?'6px':'auto';
+  const frame=dropFrame.getBoundingClientRect(),px=e.clientX-frame.left-dropFrame.clientLeft,py=e.clientY-frame.top-dropFrame.clientTop;
+  lens.hidden=false;
+  const gap=e.pointerType==='touch'?22:12,w=lens.offsetWidth,h=lens.offsetHeight;
+  const left=px+gap+w<=dropFrame.clientWidth?px+gap:px-gap-w;
+  const top=py>=h+gap?py-gap-h:py+gap;
+  lens.style.left=Math.max(0,Math.min(dropFrame.clientWidth-w,left))+'px';
+  lens.style.top=Math.max(0,Math.min(dropFrame.clientHeight-h,top))+'px';
   lg.fillStyle='white';lg.fillRect(0,0,96,96);lg.imageSmoothingEnabled=false;
   lg.drawImage(canvas,x-16,y-16,32,32,0,0,96,96);
   const span=3*+$('pickSize').value;
   lg.strokeStyle='#222';lg.lineWidth=3;lg.strokeRect(48-span/2,48-span/2,span,span);
   lg.strokeStyle='white';lg.lineWidth=1;lg.strokeRect(48-span/2,48-span/2,span,span);
-  lens.hidden=false;
 }
 canvas.addEventListener('pointerdown',magnify);canvas.addEventListener('pointermove',e=>{if(wasDragged)lens.hidden=true;else magnify(e)});
 for(const ev of ['pointerleave','pointerup','pointercancel'])canvas.addEventListener(ev,()=>lens.hidden=true);

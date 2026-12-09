@@ -1,15 +1,21 @@
 (()=>{
   const main=document.querySelector('main'),nav=document.querySelector('header nav');
   const ids=['sample','bench','paintRail'],defaults={sample:100,bench:105,paintRail:48},key='watercolor-panel-layout-v1';
-  let order=[...ids],width={...defaults},editing=false;
+  const ratios={kent:[545,394],portrait:[394,545],square:[1,1],wide:[16,9]};
+  let order=[...ids],width={...defaults},editing=false,ratio='kent';
   try{
     const data=JSON.parse(localStorage.getItem(key));
+    if(Object.hasOwn(ratios,data?.ratio))ratio=data.ratio;
     if(data&&Array.isArray(data.order)&&!data.order.includes("paintRail")){data.order=data.order.filter(id=>id==="sample"||id==="bench").concat("paintRail");data.width.paintRail=48}
     if(data&&Array.isArray(data.order)&&[2,3].includes(data.order.length)&&ids.every(id=>data.order.includes(id)&&Number.isInteger(data.width?.[id])&&data.width[id]>=35&&data.width[id]<=155)){
       order=data.order.filter(id=>ids.includes(id));width=data.width;
     }
   }catch{}
-  function persist(){try{localStorage.setItem(key,JSON.stringify({order,width}))}catch{say('배치는 적용했지만 이 브라우저에 저장하지 못했습니다.')}}
+  function persist(){try{localStorage.setItem(key,JSON.stringify({order,width,ratio}))}catch{say('배치는 적용했지만 이 브라우저에 저장하지 못했습니다.')}}
+  function applyRatio(){
+    const [w,h]=ratios[ratio];$('sample').style.setProperty('--frame-ratio',w/h);
+    $('frameRatio').value=ratio;
+  }
   const host=document.createElement('div');host.className='workspace';
   main.before(host);host.append(main);
   const handles=[0,1].map(i=>{
@@ -67,10 +73,16 @@
       b.onclick=()=>{const i=order.indexOf(id),j=i+step;if(j<0||j>=order.length)return;[order[i],order[j]]=[order[j],order[i]];arrange();persist();(b.disabled?bar.querySelector('button:not(:disabled)'):b).focus()};
       bar.append(b);
     }
+    if(id==='sample'){
+      const label=document.createElement('label'),select=document.createElement('select');
+      label.textContent='작품사진 창 비율 ';select.id='frameRatio';
+      for(const [i,text] of Object.entries({kent:'켄트지 가로 (545:394)',portrait:'켄트지 세로 (394:545)',square:'정사각형 (1:1)',wide:'와이드 (16:9)'}))select.add(new Option(text,i));
+      select.onchange=()=>{ratio=select.value;applyRatio();persist()};label.append(select);bar.append(label);
+    }
     panel.querySelector('.heading').after(bar);
   }
   $('layoutToggle').onclick=()=>{editing=!editing;$('layoutToggle').setAttribute('aria-pressed',String(editing));$('layoutToggle').textContent=editing?'설정 완료':'설정';
     $('layoutReset').hidden=!editing;document.querySelectorAll('.panel-controls').forEach(bar=>bar.hidden=!editing);position()};
-  $('layoutReset').onclick=()=>{order=[...ids];width={...defaults};arrange();persist()};
-  arrange();
+  $('layoutReset').onclick=()=>{order=[...ids];width={...defaults};ratio='kent';applyRatio();arrange();persist()};
+  applyRatio();arrange();
 })();

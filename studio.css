@@ -28,3 +28,7 @@ summary{padding:6px 0}#photoColors{display:grid;grid-template-columns:repeat(aut
 
 #loupe{position:absolute;top:6px;width:76px;height:76px;pointer-events:none;border:2px solid white;box-shadow:0 0 0 1px #333;border-radius:4px}#refs>div{display:flex;gap:6px;align-items:center;margin-top:4px}#refs i{width:2em;height:1em}#refs button{margin-left:auto}
 
+#sample .frame.frame{flex:none;width:100%;height:auto;aspect-ratio:var(--frame-ratio,1.383)}
+.frame #imageStage{width:calc(100% * var(--zoom,1))}
+.frame:has(#photo:not([hidden])) figure,#photo{touch-action:none}
+.panel-controls{flex-wrap:wrap}
