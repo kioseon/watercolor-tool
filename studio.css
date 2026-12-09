@@ -21,3 +21,10 @@ summary{padding:6px 0}#photoColors{display:grid;grid-template-columns:repeat(aut
 #wellSample::before,#forecast::before{content:"";display:inline-block;vertical-align:middle;width:3rem;height:1.15rem;margin-right:.5rem;background:var(--wash,white);border:1px solid #aaa;border-radius:3px}
 .well-editor summary{cursor:pointer;font-weight:600}.well-editor[open] summary{margin-bottom:.6rem}#wellParts output{white-space:nowrap;font-variant-numeric:tabular-nums}
 
+#imageStage #regionMask{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#photo.grayscale{filter:grayscale(1)}
+#photoAnalysis summary span{float:right;font-weight:600}
+#photoAnalysis[open] .when-closed,#photoAnalysis:not([open]) .when-open{display:none}
+@media(min-width:1000px){#sample #guide{height:clamp(130px,18dvh,180px);overflow:auto;scrollbar-width:thin}}
+
+#loupe{position:absolute;top:6px;width:76px;height:76px;pointer-events:none;border:2px solid white;box-shadow:0 0 0 1px #333;border-radius:4px}#refs>div{display:flex;gap:6px;align-items:center;margin-top:4px}#refs i{width:2em;height:1em}#refs button{margin-left:auto}
+
