@@ -83,9 +83,9 @@ body input[type=range]::-webkit-slider-thumb{border-color:#7ba6be}
 body input[type=range]::-moz-range-thumb{border-color:#7ba6be}
 #palette button[aria-pressed=true],body :focus-visible{outline-color:#5384a0}
 @media(prefers-reduced-transparency:reduce){body header,body dialog{background:#f3faff}}
-#palette#palette{grid-template-columns:repeat(auto-fit,minmax(min(66px,100%),1fr));align-items:stretch}
-#palette#palette button{display:flex;flex-direction:column;align-items:stretch;gap:4px;background:transparent;height:auto;min-width:0;font-size:11px;line-height:1.25;text-align:center;padding:2px 2px 4px;overflow-wrap:anywhere}
-#palette#palette button:before{content:"";height:27px;background:var(--paint);border-radius:3px}
+#paintRail #palette{grid-template-columns:repeat(auto-fit,minmax(min(76px,100%),1fr));align-items:start;gap:10px 5px}
+#paintRail #palette button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;background:transparent;height:auto;min-width:0;width:100%;border:0;box-shadow:none;font-size:10.5px;line-height:1.4;text-align:center;padding:2px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+#paintRail #palette button:before{content:"";display:block;position:static;width:100%;height:33px;background:var(--paint);border-radius:3px}
 #palette#palette button.suggest:after{top:6px;bottom:auto;right:5px}
 #groupAdjust:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 #groupAdjust label{display:flex;align-items:center;gap:4px}
