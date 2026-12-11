@@ -136,6 +136,10 @@ function endPan(e){if(pan?.id===e.pointerId){pan=null;canvas.classList.remove('p
 for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,endPan);
 $('zoom').oninput=e=>{canvas.classList.toggle('zoomed',+e.target.value>100);$('imageStage').style.setProperty('--zoom',e.target.value/100)};
 const zoomControl=$('zoom');
+$('zoomReset').onclick=()=>{
+  zoomControl.value=100;zoomControl.oninput({target:zoomControl});
+  photoFrame.scrollTo(0,0);lens.hidden=true;
+};
 for(const [id,direction] of [['zoomIn',1],['zoomOut',-1]])$(id).onclick=()=>{
   const r=photoFrame.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
   zoomAt(+zoomControl.value+25*direction,x,y,anchorAt(x,y));
