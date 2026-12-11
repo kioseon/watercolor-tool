@@ -78,7 +78,8 @@ function analyzePhoto(source,pristine){
   const globalOffsets=[0,0,0];
   const rows=photoPalette(original.data,raw,+$('groupCount').value),labels=maskLabels(raw,w);
   mask.hidden=true;mask.width=w;mask.height=h;
-  function highlight({group,rgb:[r,g,b]}){
+  function highlight({group,rgb:[r,g,b]},visible=labels){
+    const labels=visible;
     const dark=.2126*r+.7152*g+.0722*b<128;
     const ctx=mask.getContext('2d'),img=ctx.createImageData(w,h),d=img.data;
     for(let j=0;j<labels.length;j++){
@@ -109,23 +110,39 @@ function analyzePhoto(source,pristine){
       for(const r of rows)shifts[r.group]=r.offsets.map((v,i)=>v+globalOffsets[i]);
       for(let j=0;j<raw.length;j++)if(!row||row.group===raw[j]){const k=j*4;edited.data.set(shift(shifts[raw[j]],data[k],data[k+1],data[k+2]),k)}
       context.putImageData(edited,0,0);
-      rows.forEach((r,i)=>{r.rgb=shift(shifts[r.group],...r.base);chips.children[i].style.setProperty('--swatch',css(r.rgb))});
+      rows.forEach(r=>{r.rgb=shift(shifts[r.group],...r.base)});
       if(row)target=[...row.rgb];else if(point)target=readArea(...point);else target=null;
       previews();
     }
     const reset=document.createElement('button');reset.textContent='이 색군 초기화';
+    function recount(){
+      const next=new Uint8Array(raw.length),updated=photoPalette(edited.data,next,+$('groupCount').value);
+      const overlap=[];
+      if(row)for(let j=0;j<raw.length;j++)if(raw[j]===row.group)overlap[next[j]]=(overlap[next[j]]||0)+1;
+      const active=row?updated.reduce((a,b)=>(overlap[b.group]||0)>(overlap[a.group]||0)?b:a):null;
+      chips.replaceChildren();
+      updated.forEach((r,i)=>{
+        const b=document.createElement('button'),percent=(r.units/10)+'%';
+        b.textContent=percent;b.style.setProperty('--swatch',css(r.rgb));
+        b.setAttribute('aria-label','대표색 '+(i+1)+' · '+percent+' 추천 배합');b.setAttribute('aria-pressed',String(r===active));
+        b.onclick=()=>{analyzePhoto(source,pristine);if(r!==active)chips.children[i].click();else{target=null;point=null;pin();previews()}};
+        chips.append(b);
+      });
+      if(active){highlight(active,maskLabels(next,w));target=[...active.rgb];previews()}
+    }
     ['색조','채도','명도'].forEach((name,i)=>{
       const label=document.createElement('label'),input=document.createElement('input'),value=document.createElement('output');
       input.type='range';input.min=i?-100:-180;input.max=i?100:180;input.value=offsets[i];value.value=offsets[i]+(i?'%':'°');
       input.oninput=()=>{offsets[i]=+input.value;value.value=input.value+(i?'%':'°');update()};
+      input.onchange=recount;
       label.append(name,input,value);editor.append(label);
     });
-    reset.onclick=()=>{offsets.fill(0);update();openEditor(row)};if(row)editor.append(reset);
+    reset.onclick=()=>{offsets.fill(0);update();recount();openEditor(row)};if(row)editor.append(reset);
     const all=document.createElement("button");all.textContent="전체 초기화";all.onclick=()=>{context.putImageData(pristine,0,0);target=null;point=null;pin();analyzePhoto(source,pristine);previews()};editor.append(all);
   }
   for(const [i,row] of rows.entries()){
     row.base=[...row.rgb];row.offsets=[0,0,0];
-    const b=document.createElement('button'),percent=row.units?(row.units/10)+'%':'<0.1%';
+    const b=document.createElement('button'),percent=(row.units/10)+'%';
     b.style.setProperty('--swatch',css(row.rgb));b.textContent=percent;b.setAttribute('aria-label','대표색 '+(i+1)+' · '+percent+' 추천 배합');b.setAttribute('aria-pressed','false');
     b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';if(on){highlight(row);openEditor(row)}else{mask.hidden=true;openEditor(null)}chips.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(on&&el===b)));target=[...row.rgb];point=null;pin();previews()};chips.append(b);
   }
