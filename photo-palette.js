@@ -86,11 +86,7 @@ function analyzePhoto(source,pristine){
     const ctx=mask.getContext('2d'),img=ctx.createImageData(w,h),d=img.data;
     for(let j=0;j<labels.length;j++){
       if(labels[j]===group)continue;
-      const x=j%w,neighbors=(labels[x?j-1:j]===group)+(labels[x<w-1?j+1:j]===group)
-        +(labels[j>=w?j-w:j]===group)+(labels[j+w<labels.length?j+w:j]===group);
-      // Put the contour outside the selection so even fine painted lines retain their color.
-      const edge=neighbors?mid*.86:0,gray=veil+(255-2*veil)*edge;
-      d[j*4]=d[j*4+1]=d[j*4+2]=gray;
+      d[j*4]=d[j*4+1]=d[j*4+2]=veil;
       d[j*4+3]=opacity;
     }
     ctx.putImageData(img,0,0);mask.hidden=false;
