@@ -137,6 +137,28 @@ function endPan(e){if(pan?.id===e.pointerId){pan=null;canvas.classList.remove('p
 for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,endPan);
 $('zoom').oninput=e=>{canvas.classList.toggle('zoomed',+e.target.value>100);$('imageStage').style.setProperty('--zoom',e.target.value/100)};
 const zoomControl=$('zoom');
+for(const [id,direction] of [['zoomIn',1],['zoomOut',-1]])$(id).onclick=()=>{
+  const r=photoFrame.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+  zoomAt(+zoomControl.value+25*direction,x,y,anchorAt(x,y));
+};
+function orientPhoto(rotate){
+  if(canvas.hidden)return;
+  const w=canvas.width,h=canvas.height,copy=document.createElement('canvas');
+  copy.width=w;copy.height=h;copy.getContext('2d').drawImage(canvas,0,0);
+  canvas.width=rotate?h:w;canvas.height=rotate?w:h;
+  ctx.save();if(rotate)ctx.setTransform(0,1,-1,0,h,0);else ctx.setTransform(-1,0,0,1,w,0);
+  ctx.drawImage(copy,0,0);ctx.restore();
+  if(point)point=rotate?[h-1-point[1],point[0]]:[w-1-point[0],point[1]];
+  const selected=$('photoColors').querySelector('[aria-pressed=true]'),oldTarget=target;
+  analyzePhoto(canvas);
+  if(!point&&selected&&oldTarget){
+    const buttons=[...$('photoColors').children],rgbText=css(oldTarget);
+    buttons.find(b=>b.style.getPropertyValue('--swatch')===rgbText)?.click();
+  }
+  $('imageStage').style.setProperty('--ratio',canvas.width/canvas.height);
+  lens.hidden=true;photoFrame.scrollTo(0,0);pin();
+}
+$('rotate').onclick=()=>orientPhoto(true);$('mirror').onclick=()=>orientPhoto(false);
 function anchorAt(x,y){
   const r=canvas.getBoundingClientRect();
   return [(x-r.left)/r.width,(y-r.top)/r.height];
