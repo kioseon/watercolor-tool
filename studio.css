@@ -111,3 +111,8 @@ body input[type=range]::-moz-range-thumb{border-color:#7ba6be}
 #toneBands button{padding:3px;font-variant-numeric:tabular-nums}
 #toneBands button:before{content:"";display:block;height:19px;border-radius:2px;background:var(--swatch)}
 #toneBands button[aria-pressed=true]{outline:2px solid var(--ink)}
+#sample .photo-tools{flex-wrap:nowrap;gap:4px;white-space:nowrap;max-width:100%;overflow-x:auto;padding:2px 0}
+#sample .photo-tools>*{flex:none}
+#sample .photo-tools #zoomLabel{flex:0 1 145px;min-width:52px;gap:3px}
+#sample .photo-tools #zoom{min-width:24px;width:100%;margin:0}
+#sample .photo-tools button,#sample .photo-tools select{padding-inline:4px}
