@@ -146,6 +146,30 @@ function analyzePhoto(source,pristine){
     b.style.setProperty('--swatch',css(row.rgb));b.textContent=percent;b.setAttribute('aria-label','대표색 '+(i+1)+' · '+percent+' 추천 배합');b.setAttribute('aria-pressed','false');
     b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';if(on){highlight(row);openEditor(row)}else{mask.hidden=true;openEditor(null)}chips.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(on&&el===b)));target=[...row.rgb];point=null;pin();previews()};chips.append(b);
   }
-  showGlobalEditor=()=>openEditor(null);showGlobalEditor();
+  const bands=$('toneBands'),view=$('paletteView');
+  function switchView(){
+    const tonal=view.value==='value';
+    bands.hidden=!tonal;chips.hidden=tonal;$('countLabel').hidden=tonal;editor.hidden=tonal;
+    mask.hidden=true;chips.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
+    if(!tonal){openEditor(null);return}
+    bands.replaceChildren();
+    const counts=[0,0,0],ids=new Uint8Array(w*h),tones=[220,128,40];
+    for(let i=0;i<ids.length;i++){
+      const k=i*4,y=.2126*edited.data[k]+.7152*edited.data[k+1]+.0722*edited.data[k+2];
+      ids[i]=y>=170?0:y>=85?1:2;counts[ids[i]]++;
+    }
+    const exact=counts.map(n=>1000*n/ids.length),units=exact.map(Math.floor);
+    [0,1,2].sort((a,b)=>(exact[b]-units[b])-(exact[a]-units[a])).slice(0,1000-units.reduce((a,b)=>a+b)).forEach(i=>units[i]++);
+    ['밝음','중간','어두움'].forEach((name,i)=>{
+      const b=document.createElement('button');b.textContent=name+' · '+units[i]/10+'%';b.disabled=!counts[i];
+      b.style.setProperty('--swatch',css(Array(3).fill(tones[i])));b.setAttribute('aria-pressed','false');
+      b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';for(const el of bands.children)el.setAttribute('aria-pressed',String(on&&el===b));
+        if(on)highlight({group:i,rgb:Array(3).fill(tones[i])},ids);else mask.hidden=true};
+      bands.append(b);
+    });
+  }
+  view.onchange=switchView;
+  showGlobalEditor=()=>{if(view.value==='value'){bands.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');return}openEditor(null)};
+  switchView();
   $('groupCount').onchange=()=>{target=null;point=null;pin();analyzePhoto(source,pristine);previews()};
 }
