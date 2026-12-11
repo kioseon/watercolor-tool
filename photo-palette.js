@@ -80,14 +80,18 @@ function analyzePhoto(source,pristine){
   mask.hidden=true;mask.width=w;mask.height=h;
   function highlight({group,rgb:[r,g,b]},visible=labels){
     const labels=visible;
-    const dark=.2126*r+.7152*g+.0722*b<128;
+    const tone=.2126*r+.7152*g+.0722*b,dark=tone<128;
+    const mid=1-Math.min(1,Math.abs(tone-128)/80);
+    const veil=dark?246:10,opacity=(dark?192:160)+mid*(dark?36:64);
     const ctx=mask.getContext('2d'),img=ctx.createImageData(w,h),d=img.data;
     for(let j=0;j<labels.length;j++){
-      const x=j%w,coverage=4*(labels[j]===group)
-        +(labels[x?j-1:j]===group)+(labels[x<w-1?j+1:j]===group)
+      if(labels[j]===group)continue;
+      const x=j%w,neighbors=(labels[x?j-1:j]===group)+(labels[x<w-1?j+1:j]===group)
         +(labels[j>=w?j-w:j]===group)+(labels[j+w<labels.length?j+w:j]===group);
-      if(dark)d[j*4]=d[j*4+1]=d[j*4+2]=242;
-      d[j*4+3]=(dark?24:17)*(8-coverage);
+      // Put the contour outside the selection so even fine painted lines retain their color.
+      const edge=neighbors?mid*.86:0,gray=veil+(255-2*veil)*edge;
+      d[j*4]=d[j*4+1]=d[j*4+2]=gray;
+      d[j*4+3]=opacity;
     }
     ctx.putImageData(img,0,0);mask.hidden=false;
   }
