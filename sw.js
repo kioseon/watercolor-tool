@@ -1,8 +1,8 @@
-const cache='watercolor-notebook-77';
+const cache='watercolor-notebook-78';
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const c=await caches.open(cache);
   const files=['index.html','app.js','photo-palette.js','layout.js','studio.css','details.js','paints.js','pigments.js','manifest.webmanifest','aniforce.png'];
-  await c.addAll(files.map(f=>new Request('./'+f+(/\.(js|css)$/.test(f)?'?v=77':''),{cache:'reload'})));
+  await c.addAll(files.map(f=>new Request('./'+f+(/\.(js|css)$/.test(f)?'?v=78':''),{cache:'reload'})));
   await self.skipWaiting();
 })()));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));

@@ -106,7 +106,8 @@ body input[type=range]::-moz-range-thumb{border-color:#7ba6be}
 #groupAdjust button{justify-self:start;min-height:26px;padding:3px 8px}
 @media(pointer:coarse){#sample .tools button,#sample .tools select,#groupCount,#groupAdjust button{min-height:34px}}
 #photoAnalysis #photoColors[hidden],#photoAnalysis #groupAdjust[hidden],#countLabel[hidden]{display:none!important}
-#toneBands:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#toneBands:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(78px,100%),1fr));gap:4px}
+#toneCountLabel[hidden]{display:none!important}
 #toneBands button{padding:3px;font-variant-numeric:tabular-nums}
 #toneBands button:before{content:"";display:block;height:19px;border-radius:2px;background:var(--swatch)}
 #toneBands button[aria-pressed=true]{outline:2px solid var(--ink)}
