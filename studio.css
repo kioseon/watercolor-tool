@@ -116,3 +116,11 @@ body input[type=range]::-moz-range-thumb{border-color:#7ba6be}
 #sample .photo-tools #zoomLabel{flex:0 1 145px;min-width:52px;gap:3px}
 #sample .photo-tools #zoom{min-width:24px;width:100%;margin:0}
 #sample .photo-tools button,#sample .photo-tools select{padding-inline:4px}
+@media(max-width:600px){
+  #sample .photo-tools:not(:has(#zoomLabel[hidden])){display:grid;grid-template-columns:1fr 1fr 1.35fr 1fr 1fr minmax(56px,2.2fr) auto;gap:3px;overflow:visible}
+  #sample .photo-tools #zoomLabel{display:none!important}
+  #sample .photo-tools button{min-width:0;padding-inline:1px}
+  #sample #pickSizeLabel{font-size:0}
+  #sample #pickSize{width:100%;min-width:0;font-size:12px;padding-inline:2px}
+  #sample #grayLabel{gap:2px}
+}
