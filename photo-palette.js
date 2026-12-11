@@ -15,8 +15,9 @@ function photoPalette(data,labels){
     p.xyz=[.65*(.210454*l+.793618*m-.004072*s),1.977998*l-2.428592*m+.450594*s,.025904*l+.782772*m-.808676*s];p.near=Infinity;
   }
   const dist=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
-  const centers=[points[0].xyz];while(centers.length<10){
-    let next=null,best=0;for(const p of points){p.near=Math.min(p.near,dist(p.xyz,centers.at(-1)));const score=p.near*Math.sqrt(p.n);if(p.near>.0012&&score>best){next=p;best=score}}
+  const centers=[points[0].xyz];while(centers.length<(labels?18:10)){
+    const minDistance=labels&&centers.length<5?0:.0012;
+    let next=null,best=0;for(const p of points){p.near=Math.min(p.near,dist(p.xyz,centers.at(-1)));const score=p.near*Math.sqrt(p.n);if(p.near>minDistance&&score>best){next=p;best=score}}
     if(!next)break;centers.push(next.xyz);
   }
   let groups;
@@ -27,15 +28,15 @@ function photoPalette(data,labels){
   }
   // Merge converged clusters, not just nearby seeds. Never force a tenth swatch.
   if(labels){
-    for(;;){
-      let pair=null,best=1;
+    for(let count=groups.filter(g=>g.n).length;count>5;count--){
+      let pair=null,best=count>10?Infinity:1;
       for(let i=0;i<groups.length;i++)for(let j=i+1;j<groups.length;j++){
         if(!groups[i].n||!groups[j].n)continue;
         const a=centers[i],b=centers[j],ca=Math.hypot(a[1],a[2]),cb=Math.hypot(b[1],b[2]);
         const hue=ca*cb?(a[1]*b[1]+a[2]*b[2])/(ca*cb):0;
         const related=hue>.84&&Math.min(ca,cb)>.025;
-        const light=Math.abs(a[0]-b[0])/(related?.126:.055);
-        const chroma=Math.hypot(a[1]-b[1],a[2]-b[2])/(related?.082:.037);
+        const light=Math.abs(a[0]-b[0])/(related?.14:.08);
+        const chroma=Math.hypot(a[1]-b[1],a[2]-b[2])/(related?.095:.052);
         const score=Math.max(light,chroma);
         if(score<best){best=score;pair=[i,j]}
       }
