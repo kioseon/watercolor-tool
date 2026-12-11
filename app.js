@@ -106,7 +106,7 @@ function pin(){
 }
 const canvas=$('photo'),ctx=canvas.getContext('2d',{willReadFrequently:true});
 $('grayPhoto').onchange=()=>canvas.classList.toggle('grayscale',$('grayPhoto').checked);
-async function show(src){const img=new Image();img.src=src;await img.decode();const scale=Math.min(1,1600/Math.max(img.width,img.height));canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);analyzePhoto(canvas);$('pickSizeLabel').hidden=false;$('grayLabel').hidden=false;canvas.hidden=false;$('zoomLabel').style.display='inline-flex';$('zoomLabel').hidden=false;$('zoom').value=100;canvas.classList.remove('zoomed');$('imageStage').style.setProperty('--ratio',canvas.width/canvas.height);$('imageStage').style.setProperty('--zoom',1);canvas.closest('figure').scrollTo(0,0)}
+async function show(src){const img=new Image();img.src=src;await img.decode();const scale=Math.min(1,1600/Math.max(img.width,img.height));canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);analyzePhoto(canvas);$('pickSizeLabel').hidden=false;$('grayLabel').hidden=false;canvas.hidden=false;$('zoomLabel').style.display='inline-flex';$('zoomLabel').hidden=false;$('zoom').value=100;canvas.classList.remove('zoomed');dropFrame.style.setProperty('--photo-ratio',canvas.width/canvas.height);$('imageStage').style.setProperty('--zoom',1);canvas.closest('figure').scrollTo(0,0)}
 async function load(file){if(!file)return;const url=URL.createObjectURL(file);try{await show(url);point=target=null;pin();previews();say('사진에서 목표색을 짚으세요.')}catch{say('사진을 열 수 없습니다. JPEG 또는 PNG로 시도하세요.')}finally{URL.revokeObjectURL(url)}}
 $('emptyPhoto').onclick=()=>$('pic').click();
 const dropFrame=canvas.closest('.frame');
@@ -155,7 +155,7 @@ function orientPhoto(rotate){
     const buttons=[...$('photoColors').children],rgbText=css(oldTarget);
     buttons.find(b=>b.style.getPropertyValue('--swatch')===rgbText)?.click();
   }
-  $('imageStage').style.setProperty('--ratio',canvas.width/canvas.height);
+  dropFrame.style.setProperty('--photo-ratio',canvas.width/canvas.height);
   lens.hidden=true;photoFrame.scrollTo(0,0);pin();
 }
 $('rotate').onclick=()=>orientPhoto(true);$('mirror').onclick=()=>orientPhoto(false);
