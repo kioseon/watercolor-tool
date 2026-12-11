@@ -92,3 +92,13 @@ body input[type=range]::-moz-range-thumb{border-color:#7ba6be}
 #groupAdjust input{width:76px}
 #groupAdjust output{min-width:4ch;text-align:right}
 #photoAnalysis #groupAdjust[hidden]:not(:empty){display:flex!important;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;visibility:hidden}
+#groupAdjust:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px}
+#groupAdjust strong{grid-column:1/-1}
+#groupAdjust label{display:grid;grid-template-columns:auto minmax(0,1fr) 4ch}
+#groupAdjust input{width:100%;min-width:0;margin:0}
+#grayLabel:not([hidden]){display:inline-flex;align-items:center;gap:5px}
+#grayLabel input{background:linear-gradient(#fff,#d5e8f3);border-color:#9dbaca}
+#grayLabel input:checked{background:linear-gradient(#8cc7e8,#578aaf)}
+#mirror svg{display:block;margin:auto}
+@media(max-width:720px){#groupAdjust:not([hidden]){grid-template-columns:1fr}}
+

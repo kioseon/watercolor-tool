@@ -1,7 +1,7 @@
 // Cluster a weighted histogram in perceptual coordinates; keep light/dark variants
 // closer than unrelated hues so small colored regions can earn a swatch.
 const photoBin=(r,g,b)=>(r>>4)*256+(g>>4)*16+(b>>4);
-function photoPalette(data,labels){
+function photoPalette(data,labels,countLimit=0){
   const bins=new Map(),linear=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4;
   for(let i=0;i<data.length;i+=4){
     const r=data[i],g=data[i+1],b=data[i+2],key=photoBin(r,g,b);
@@ -16,7 +16,7 @@ function photoPalette(data,labels){
   }
   const dist=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
   const centers=[points[0].xyz];while(centers.length<(labels?18:10)){
-    const minDistance=labels&&centers.length<5?0:.0012;
+    const minDistance=labels&&centers.length<(countLimit||5)?0:.0012;
     let next=null,best=0;for(const p of points){p.near=Math.min(p.near,dist(p.xyz,centers.at(-1)));const score=p.near*Math.sqrt(p.n);if(p.near>minDistance&&score>best){next=p;best=score}}
     if(!next)break;centers.push(next.xyz);
   }
@@ -28,8 +28,8 @@ function photoPalette(data,labels){
   }
   // Merge converged clusters, not just nearby seeds. Never force a tenth swatch.
   if(labels){
-    for(let count=groups.filter(g=>g.n).length;count>5;count--){
-      let pair=null,best=count>10?Infinity:1;
+    for(let count=groups.filter(g=>g.n).length;count>(countLimit||5);count--){
+      let pair=null,best=count>(countLimit||10)?Infinity:1;
       for(let i=0;i<groups.length;i++)for(let j=i+1;j<groups.length;j++){
         if(!groups[i].n||!groups[j].n)continue;
         const a=centers[i],b=centers[j],ca=Math.hypot(a[1],a[2]),cb=Math.hypot(b[1],b[2]);
@@ -67,13 +67,16 @@ function maskLabels(labels,w){
   }
   return visible;
 }
-function analyzePhoto(source){
+let showGlobalEditor=()=>{};
+function analyzePhoto(source,pristine){
   const context=source.getContext('2d');
   const chips=$('photoColors');chips.replaceChildren();$('photoAnalysis').open=true;$('photoAnalysis').hidden=false;
   const mask=$('regionMask'),w=source.width,h=source.height,raw=new Uint8Array(w*h);
   const original=context.getImageData(0,0,w,h),edited=context.getImageData(0,0,w,h);
   const editor=$('groupAdjust');editor.hidden=true;editor.replaceChildren();
-  const rows=photoPalette(original.data,raw),labels=maskLabels(raw,w);
+  pristine??=original;
+  const globalOffsets=[0,0,0];
+  const rows=photoPalette(original.data,raw,+$('groupCount').value),labels=maskLabels(raw,w);
   mask.hidden=true;mask.width=w;mask.height=h;
   function highlight({group,rgb:[r,g,b]}){
     const dark=.2126*r+.7152*g+.0722*b<128;
@@ -87,10 +90,11 @@ function analyzePhoto(source){
     }
     ctx.putImageData(img,0,0);mask.hidden=false;
   }
-  function openEditor(row,button){
+  function openEditor(row){
     editor.replaceChildren();editor.hidden=false;
-    const offsets=row.offsets??=[0,0,0],base=row.base??=[...row.rgb];
-    function shift(r,g,b){
+    const offsets=row?row.offsets:globalOffsets;
+    const title=document.createElement("strong");title.textContent=row?"선택 색군 보정":"사진 전체 보정";editor.append(title);
+    function shift(offsets,r,g,b){
       if(!offsets.some(Boolean))return [r,g,b];
       r/=255;g/=255;b/=255;
       const hi=Math.max(r,g,b),lo=Math.min(r,g,b),d=hi-lo,l=(hi+lo)/2;
@@ -101,8 +105,13 @@ function analyzePhoto(source){
     }
     function update(){
       const data=original.data;
-      for(let j=0;j<labels.length;j++)if(labels[j]===row.group){const k=j*4;edited.data.set(shift(data[k],data[k+1],data[k+2]),k)}
-      context.putImageData(edited,0,0);row.rgb=shift(...base);target=[...row.rgb];button.style.setProperty('--swatch',css(target));previews();
+      const shifts=[];
+      for(const r of rows)shifts[r.group]=r.offsets.map((v,i)=>v+globalOffsets[i]);
+      for(let j=0;j<raw.length;j++)if(!row||row.group===raw[j]){const k=j*4;edited.data.set(shift(shifts[raw[j]],data[k],data[k+1],data[k+2]),k)}
+      context.putImageData(edited,0,0);
+      rows.forEach((r,i)=>{r.rgb=shift(shifts[r.group],...r.base);chips.children[i].style.setProperty('--swatch',css(r.rgb))});
+      if(row)target=[...row.rgb];else if(point)target=readArea(...point);else target=null;
+      previews();
     }
     const reset=document.createElement('button');reset.textContent='이 색군 초기화';
     ['색조','채도','명도'].forEach((name,i)=>{
@@ -111,11 +120,15 @@ function analyzePhoto(source){
       input.oninput=()=>{offsets[i]=+input.value;value.value=input.value+(i?'%':'°');update()};
       label.append(name,input,value);editor.append(label);
     });
-    reset.onclick=()=>{offsets.fill(0);update();openEditor(row,button)};editor.append(reset);
+    reset.onclick=()=>{offsets.fill(0);update();openEditor(row)};if(row)editor.append(reset);
+    const all=document.createElement("button");all.textContent="전체 초기화";all.onclick=()=>{context.putImageData(pristine,0,0);target=null;point=null;pin();analyzePhoto(source,pristine);previews()};editor.append(all);
   }
   for(const [i,row] of rows.entries()){
+    row.base=[...row.rgb];row.offsets=[0,0,0];
     const b=document.createElement('button'),percent=row.units?(row.units/10)+'%':'<0.1%';
     b.style.setProperty('--swatch',css(row.rgb));b.textContent=percent;b.setAttribute('aria-label','대표색 '+(i+1)+' · '+percent+' 추천 배합');b.setAttribute('aria-pressed','false');
-    b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';if(on){highlight(row);openEditor(row,b)}else{mask.hidden=true;editor.hidden=true}chips.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(on&&el===b)));target=[...row.rgb];point=null;pin();previews()};chips.append(b);
+    b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';if(on){highlight(row);openEditor(row)}else{mask.hidden=true;openEditor(null)}chips.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(on&&el===b)));target=[...row.rgb];point=null;pin();previews()};chips.append(b);
   }
+  showGlobalEditor=()=>openEditor(null);showGlobalEditor();
+  $('groupCount').onchange=()=>{target=null;point=null;pin();analyzePhoto(source,pristine);previews()};
 }
