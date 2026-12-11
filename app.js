@@ -51,7 +51,7 @@ function guide(base){
   if(parts.length){
     const density=Math.round(100*mix.density),label=density<40?'연하게':density>70?'진하게':'중간 농도';
     const settings=document.createElement('strong');
-    settings.textContent='물 설정 '+(100-density)+'% · 예상 칠 농도 '+density+'% ('+label+')';
+    settings.textContent='물의 양 '+(100-density)+'% · '+label;
     p.append(settings,document.createElement('br'),'실제 물의 부피 비율이 아닌 모의 설정값입니다. 흰 종이에 시험칠해 맞추세요.');
   }else p.textContent='종이의 흰색을 남기는 편이 가깝습니다.';
   actions.append(p);
@@ -170,13 +170,6 @@ function zoomAt(value,x,y,anchor){
   photoFrame.scrollLeft+=r.left+anchor[0]*r.width-x;
   photoFrame.scrollTop+=r.top+anchor[1]*r.height-y;
 }
-photoFrame.addEventListener('wheel',e=>{
-  if(canvas.hidden||!e.deltaY)return;
-  e.preventDefault();
-  const unit=e.deltaMode===1?16:e.deltaMode===2?photoFrame.clientHeight:1;
-  zoomAt(+zoomControl.value*Math.exp(-e.deltaY*unit*.003),e.clientX,e.clientY,anchorAt(e.clientX,e.clientY));
-  $('loupe').hidden=true;
-},{passive:false});
 let pinch=null;
 function fingerPair(touches){
   const a=touches[0],b=touches[1];
@@ -223,7 +216,7 @@ function magnify(e){
 }
 canvas.addEventListener('pointerdown',magnify);canvas.addEventListener('pointermove',e=>{if(wasDragged)lens.hidden=true;else magnify(e)});
 for(const ev of ['pointerleave','pointerup','pointercancel'])canvas.addEventListener(ev,()=>lens.hidden=true);
-canvas.onclick=e=>{if(wasDragged){wasDragged=false;return}$('regionMask').hidden=true;const r=canvas.getBoundingClientRect(),x=Math.min(canvas.width-1,Math.floor((e.clientX-r.left)*canvas.width/r.width)),y=Math.min(canvas.height-1,Math.floor((e.clientY-r.top)*canvas.height/r.height));$('photoColors').querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');point=[x,y];pin();target=readArea(x,y);previews()};
+canvas.onclick=e=>{if(wasDragged){wasDragged=false;return}$('regionMask').hidden=true;const r=canvas.getBoundingClientRect(),x=Math.min(canvas.width-1,Math.floor((e.clientX-r.left)*canvas.width/r.width)),y=Math.min(canvas.height-1,Math.floor((e.clientY-r.top)*canvas.height/r.height));$('photoColors').querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');$('groupAdjust').hidden=true;point=[x,y];pin();target=readArea(x,y);previews()};
 $('camera').onclick=()=>$('cam').click();$('gallery').onclick=()=>$('pic').click();$('cam').onchange=$('pic').onchange=e=>load(e.target.files[0]);document.onpaste=e=>load([...e.clipboardData.files].find(f=>f.type.startsWith('image/')));$('paste').onclick=async()=>{try{for(const item of await navigator.clipboard.read()){const t=item.types.find(t=>t.startsWith('image/'));if(t)return load(await item.getType(t))}say('클립보드에 이미지가 없습니다.')}catch{say('붙여넣기에 접근할 수 없습니다. 사진 선택을 이용하세요.')}};
 function valid(n){return n&&typeof n.title==='string'&&Array.isArray(n.layers)&&n.layers.length>0&&n.layers.every(l=>l&&Number.isFinite(l.density)&&l.density>=0&&l.density<=1&&l.parts&&Object.entries(l.parts).every(([i,v])=>/^\d+$/.test(i)&&paints[i]&&Number.isInteger(v)&&v>=1&&v<=10))&&(!n.target||Array.isArray(n.target)&&n.target.length===3&&n.target.every(v=>Number.isFinite(v)&&v>=0&&v<=255))&&(!n.photo||/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(n.photo))}
 function list(){$('entries').replaceChildren();notes.forEach((n,index)=>{const b=document.createElement('button');b.textContent=n.title;b.onclick=async()=>{try{if(n.photo)await show(n.photo);else{canvas.hidden=true;$('pickSizeLabel').hidden=true;$('grayLabel').hidden=true;$('regionMask').hidden=true;$('photoAnalysis').hidden=true;$('photoColors').replaceChildren();$('zoomLabel').style.display='none'}recipe=structuredClone([...n.layers].reverse().find(l=>Object.keys(l.parts).length)||fresh());if(n.layers.length>1)say('기존 기록에서 마지막 물감 배합을 불러왔습니다.');point=n.point;target=n.target;$('titleInput').value=n.title;pin();render()}catch{say('저장 사진을 열 수 없습니다.')}};const row=document.createElement('div'),del=document.createElement('button');row.className='note-entry';del.textContent='삭제';del.setAttribute('aria-label',n.title+' 기록 삭제');del.onclick=()=>{if(!confirm('「'+n.title+'」 기록을 삭제할까요?'))return;if(store(notes.filter((_,i)=>i!==index)))say('기록을 삭제했습니다.')};row.append(b,del);$('entries').append(row)})}
